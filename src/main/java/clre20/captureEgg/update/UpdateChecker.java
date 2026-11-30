@@ -1,37 +1,25 @@
 package clre20.captureEgg.update;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
  * 向 GitHub Releases 檢查新版本。
- * - 網路請求在單一背景執行緒執行，不會無限制建立執行緒
+ * - 讀 github.com/<repo>/releases/latest 的轉址，不走 API；查詢時才用一條虛擬執行緒，沒有常駐執行緒
  * - 結果快取 10 分鐘，沒有定時輪詢
  * - 同時多個請求只會打一次 GitHub
  */
 public final class UpdateChecker {
 
     public static final String REPO = "clre20/CaptureEgg";
-    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final String PAGE = "https://github.com/" + REPO + "/releases/latest";
     private static final long CACHE_MILLIS = TimeUnit.MINUTES.toMillis(10);
-    private static final int MAX_BODY = 512 * 1024;
 
     public enum Status { NEW_VERSION, UP_TO_DATE, DEV_BUILD, NO_RELEASE, FAILED }
 
@@ -40,8 +28,6 @@ public final class UpdateChecker {
 
     private final JavaPlugin plugin;
     private final String current;
-    private final ExecutorService executor;
-    private final HttpClient http;
 
     private Result cached;
     private long cachedAt;
@@ -51,15 +37,6 @@ public final class UpdateChecker {
     public UpdateChecker(JavaPlugin plugin) {
         this.plugin = plugin;
         this.current = strip(plugin.getPluginMeta().getVersion());
-        this.executor = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "CaptureEgg-UpdateChecker");
-            t.setDaemon(true);
-            return t;
-        });
-        this.http = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
     }
 
     public String current() {
@@ -76,7 +53,7 @@ public final class UpdateChecker {
         if (inFlight != null) {
             return;
         }
-        inFlight = CompletableFuture.supplyAsync(this::fetch, executor);
+        inFlight = UpdateLookup.latest(REPO, "CaptureEgg/" + current).handle(this::toResult);
         inFlight.whenComplete((result, err) -> {
             Result r = result != null ? result
                     : new Result(Status.FAILED, current, null, PAGE, err == null ? "unknown" : err.getMessage());
@@ -105,44 +82,21 @@ public final class UpdateChecker {
         }
     }
 
-    private Result fetch() {
-        try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(API))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "CaptureEgg-UpdateChecker")
-                    .GET()
-                    .build();
-            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() == 404) {
-                return new Result(Status.NO_RELEASE, current, null, PAGE, null);
-            }
-            if (res.statusCode() != 200) {
-                return new Result(Status.FAILED, current, null, PAGE, "HTTP " + res.statusCode());
-            }
-            String body = res.body();
-            if (body == null || body.length() > MAX_BODY) {
-                return new Result(Status.FAILED, current, null, PAGE, "回應過大或為空");
-            }
-            JsonObject json = JsonParser.parseString(body).getAsJsonObject();
-            JsonElement tag = json.get("tag_name");
-            if (tag == null || !tag.isJsonPrimitive()) {
-                return new Result(Status.NO_RELEASE, current, null, PAGE, null);
-            }
-            String latest = strip(tag.getAsString());
-            int cmp = compare(latest, current);
-            Status status = cmp > 0 ? Status.NEW_VERSION : cmp < 0 ? Status.DEV_BUILD : Status.UP_TO_DATE;
-            return new Result(status, current, latest, PAGE, null);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return new Result(Status.FAILED, current, null, PAGE, "interrupted");
-        } catch (Exception e) {
-            return new Result(Status.FAILED, current, null, PAGE, e.getClass().getSimpleName() + ": " + e.getMessage());
+    /** 查詢結果轉成 Result（UpdateLookup 讀 github.com 的轉址，不走 API，不受每小時 60 次限制）。 */
+    private Result toResult(String latest, Throwable err) {
+        if (err != null) {
+            Throwable c = err.getCause() != null ? err.getCause() : err;
+            return new Result(Status.FAILED, current, null, PAGE, c.getClass().getSimpleName() + ": " + c.getMessage());
         }
+        if (latest == null) {
+            return new Result(Status.NO_RELEASE, current, null, PAGE, null);
+        }
+        int cmp = compare(latest, current);
+        Status status = cmp > 0 ? Status.NEW_VERSION : cmp < 0 ? Status.DEV_BUILD : Status.UP_TO_DATE;
+        return new Result(status, current, latest, PAGE, null);
     }
 
     public void shutdown() {
-        executor.shutdownNow();
         waiting.clear();
         inFlight = null;
     }

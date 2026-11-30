@@ -28,7 +28,9 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.settings().notifyOnJoin() || !player.hasPermission("captureegg.version")) {
+        // 有 HttpHub 時由它統一提醒，避免重複；關閉檢查更新時也不提醒
+        if (!plugin.settings().notifyOnJoin() || !plugin.settings().checkOnStartup() || !player.hasPermission("captureegg.version")
+                || plugin.getServer().getPluginManager().isPluginEnabled("HttpHub")) {
             return;
         }
         UUID id = player.getUniqueId();
