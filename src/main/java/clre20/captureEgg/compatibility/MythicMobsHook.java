@@ -36,9 +36,9 @@ public final class MythicMobsHook {
             Method m = helper.getClass().getMethod("isMythicMob", Entity.class);
             apiHelper = helper;
             isMythicMob = m;
-            logger.info("已連結 MythicMobs，MythicMobs 生物無法被捕捉。");
+            logger.info(clre20.captureEgg.config.ConsoleText.t("mythicmobs-hooked"));
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            logger.warning("無法連結 MythicMobs API（" + e.getClass().getSimpleName() + "），改用實體標籤判斷 MythicMobs 生物。");
+            logger.warning(clre20.captureEgg.config.ConsoleText.t("mythicmobs-fallback", "reason", e.getClass().getSimpleName()));
         }
     }
 

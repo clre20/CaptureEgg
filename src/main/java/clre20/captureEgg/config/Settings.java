@@ -36,7 +36,7 @@ public record Settings(
         for (String raw : file.getStringList("capture.entity-blacklist")) {
             EntityType type = parseEntity(raw);
             if (type == null) {
-                logger.warning("config.yml 的 entity-blacklist 有無法辨識的生物：" + raw);
+                logger.warning(ConsoleText.t("blacklist-unknown", "entity", raw));
             } else {
                 blacklist.add(type);
             }

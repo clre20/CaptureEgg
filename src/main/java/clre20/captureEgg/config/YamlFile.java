@@ -38,7 +38,7 @@ public final class YamlFile {
                 def.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "無法讀取內建的 " + name, e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", name), e);
         }
         return def;
     }
@@ -53,7 +53,7 @@ public final class YamlFile {
         try {
             loaded.load(file);
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().severe(name + " 格式錯誤，暫時改用預設值（原檔不會被覆蓋）：" + e.getMessage());
+            plugin.getLogger().severe(ConsoleText.t("yaml-broken", "file", name, "reason", e.getMessage()));
             this.user = new YamlConfiguration();
             this.broken = true;
             return false;
@@ -63,9 +63,9 @@ public final class YamlFile {
         if (fillMissing()) {
             try {
                 user.save(file);
-                plugin.getLogger().info("已自動補上 " + name + " 缺少的項目。");
+                plugin.getLogger().info(ConsoleText.t("yaml-filled", "file", name));
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法寫回 " + name, e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", name), e);
             }
         }
         return true;
@@ -87,6 +87,11 @@ public final class YamlFile {
             changed = true;
         }
         return changed;
+    }
+
+    /** 使用者的設定內容（給後台訊息用）。 */
+    public org.bukkit.configuration.ConfigurationSection section() {
+        return user;
     }
 
     public boolean isBroken() {

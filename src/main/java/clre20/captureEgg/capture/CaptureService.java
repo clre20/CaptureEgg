@@ -181,7 +181,7 @@ public final class CaptureService {
                 return egg;
             }
         } catch (Exception e) {
-            plugin.getLogger().log(Level.WARNING, "從生怪磚提取生物 " + spawnedType + " 失敗", e);
+            plugin.getLogger().log(Level.WARNING, clre20.captureEgg.config.ConsoleText.t("spawner-extract-failed", "type", spawnedType), e);
         }
         return null;
     }
@@ -282,7 +282,7 @@ public final class CaptureService {
         try {
             data = Bukkit.getUnsafe().serializeEntity(target, EntitySerializationFlag.FORCE);
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "無法序列化生物 " + target.getType() + "，取消捕捉", e);
+            plugin.getLogger().log(Level.WARNING, clre20.captureEgg.config.ConsoleText.t("serialize-failed", "type", target.getType()), e);
             deny(player, "deny.error", vars);
             return;
         }
@@ -453,7 +453,7 @@ public final class CaptureService {
                 return ReleaseResult.PEACEFUL;
             }
             // 只記一行，避免偽造的物品被拿來洗主控台與日誌
-            plugin.getLogger().warning("捕捉蛋資料無法還原：" + e.getClass().getSimpleName());
+            plugin.getLogger().warning(clre20.captureEgg.config.ConsoleText.t("restore-failed", "reason", e.getClass().getSimpleName()));
             return ReleaseResult.CORRUPTED;
         }
         // 完整性檢查：只放出生物，且種類必須和蛋的種類一致（防止被竄改的物品放出其他實體）

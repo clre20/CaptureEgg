@@ -99,3 +99,17 @@ spawner:
   insert-success: "&a已成功將 &e{entity} &a放入生怪磚！"
   no-extract-permission: "&c你沒有權限從生怪磚取出蛋。"
   no-insert-permission: "&c你沒有權限將蛋放入生怪磚。"
+
+# 後台訊息
+console:
+  spawner-extract-failed: "從生怪磚取出生物 {type} 失敗"
+  serialize-failed: "無法儲存生物 {type} 的資料，取消捕捉"
+  restore-failed: "捕捉蛋資料無法還原：{reason}"
+  mythicmobs-hooked: "已連結 MythicMobs，MythicMobs 生物無法被捕捉"
+  mythicmobs-fallback: "無法連結 MythicMobs API（{reason}），改用實體標籤判斷 MythicMobs 生物"
+  blacklist-unknown: "config.yml 的 entity-blacklist 有無法辨識的生物：{entity}"
+  yaml-builtin-unreadable: "無法讀取內建的 {file}"
+  yaml-broken: "{file} 格式錯誤，暫時改用預設值（原檔不會被覆蓋）：{reason}"
+  yaml-filled: "{file} 已自動補上缺少的項目"
+  yaml-save-failed: "無法寫回 {file}"
+  update-callback-error: "處理更新檢查結果時發生錯誤：{reason}"

@@ -31,6 +31,7 @@ public final class CaptureEgg extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.captureEgg.config.ConsoleText.init(this);
         configFile = new YamlFile(this, "config.yml");
         messagesFile = new YamlFile(this, "messages.yml");
         messages = new Messages(messagesFile);
@@ -96,6 +97,7 @@ public final class CaptureEgg extends JavaPlugin {
     public boolean reloadAll() {
         boolean okConfig = configFile.reload();
         boolean okMessages = messagesFile.reload();
+        clre20.captureEgg.config.ConsoleText.bind(messagesFile.section());
         settings = Settings.load(configFile, getLogger());
         return okConfig && okMessages;
     }

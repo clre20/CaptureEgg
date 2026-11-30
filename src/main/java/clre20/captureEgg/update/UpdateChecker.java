@@ -77,7 +77,7 @@ public final class UpdateChecker {
             try {
                 c.accept(r);
             } catch (RuntimeException e) {
-                plugin.getLogger().warning("更新檢查回呼發生錯誤：" + e.getMessage());
+                plugin.getLogger().warning(clre20.captureEgg.config.ConsoleText.t("update-callback-error", "reason", e.getMessage()));
             }
         }
     }
