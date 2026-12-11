@@ -1,7 +1,7 @@
 # CaptureEgg
 丟雞蛋把生物包成生怪蛋，放出來還是原本那一隻——村民的交易、等級、名稱、背包全部保留。
 
-> **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
+> **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知。
 
 ## 功能特性
 - **雞蛋捕捉**：
@@ -32,12 +32,6 @@
   - 捕捉蛋不能對生物使用、不能對空氣使用
   - 單顆捕捉蛋資料有上限，防止塞滿界伏盒的生物變成超大物品造成踢人或區塊損壞
   - 掉在地上的捕捉蛋不會被岩漿、火、爆炸摧毀
-- **相容 EggEmAll2 舊蛋**：
-  - 從 EggEmAll2 換過來，玩家身上原本的蛋照樣能放出，資料完整保留
-  - 1.20.5～1.21.4 時期抓的蛋會自動升級成新格式（名稱、裝備不會跑掉）
-- **自動更新檢查**：
-  - 啟動時在背景檢查 GitHub 新版本
-  - 有新版本時，管理員登入 3 秒後收到提醒
 
 ## 指令與權限
 主指令為 `/captureegg`，別名 `/ce`。
@@ -141,12 +135,6 @@ Throw an egg to turn a mob into a spawn egg, and get the very same mob back when
   - Capture eggs can't be used on mobs or in the air
   - A per-egg data limit stops oversized items that could kick players or corrupt chunks
   - Dropped capture eggs survive lava, fire and explosions
-- **EggEmAll2 compatibility**:
-  - Switching from EggEmAll2? Players' existing eggs still release, with all data kept
-  - Eggs caught on 1.20.5–1.21.4 are upgraded automatically (names and equipment stay correct)
-- **Update checker**:
-  - Checks GitHub for new versions in the background on startup
-  - Admins are notified 3 seconds after joining when a new version is out
 
 ## Commands & Permissions
 Main command: `/captureegg`, alias `/ce`.
